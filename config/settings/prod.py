@@ -1,4 +1,4 @@
-"""PythonAnywhere 生产配置。"""
+"""生产配置（PythonAnywhere / Render 通用）。"""
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F401,F403
@@ -27,7 +27,7 @@ if DATABASES["default"]["ENGINE"].endswith("mysql"):
         {"charset": "utf8mb4", "init_command": "SET sql_mode='STRICT_TRANS_TABLES'"}
     )
 
-# PythonAnywhere 没有 Redis，使用数据库缓存；部署时需执行 createcachetable
+# 生产环境无 Redis，使用数据库缓存；部署时需执行 createcachetable
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -48,7 +48,7 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="SiteHub <noreply@example
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
-# PythonAnywhere 通过反向代理接入，默认信任代理追加的客户端 IP
+# 部署平台通过反向代理接入，默认信任代理追加的客户端 IP
 TRUST_X_FORWARDED_FOR = env.bool("TRUST_X_FORWARDED_FOR", default=True)
 SECURE_SSL_REDIRECT = True
 
