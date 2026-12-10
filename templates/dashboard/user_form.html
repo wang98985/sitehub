@@ -1,0 +1,36 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}新增用户{% endblock %}
+{% block title %}新增用户 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>新增后台用户</h2>
+    <p>新用户默认可登录后台，按角色获得对应权限。</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:user_list' %}">返回列表</a>
+</div>
+
+<form method="post" novalidate style="max-width: 620px;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+  {% endif %}
+  <div class="panel">
+    <div class="panel-body">
+      {% include "components/form_field.html" with field=form.username %}
+      {% include "components/form_field.html" with field=form.email %}
+      {% include "components/form_field.html" with field=form.role %}
+      {% include "components/form_field.html" with field=form.password1 %}
+      {% include "components/form_field.html" with field=form.password2 %}
+      <div class="alert alert-light border small text-muted">
+        密码至少 8 位，不能与用户名过于相似，也不能是常见弱密码。
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i> 创建用户</button>
+        <a class="btn btn-link text-muted" href="{% url 'dashboard:user_list' %}">取消</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% load query_params %}
+<article class="site-card">
+  <div class="site-card-top">
+    {% if site.logo %}
+      <img class="site-logo" src="{{ site.logo.url }}" alt="{{ site.name }}" loading="lazy" width="48" height="48">
+    {% else %}
+      <span class="site-logo site-logo-fallback">{{ site.name|slice:":1" }}</span>
+    {% endif %}
+    <div class="min-w-0 flex-grow-1">
+      <h3 class="site-title">
+        <a href="{% url 'public:site_detail' site.slug %}">
+          {% if keyword %}{{ site.name|highlight:keyword }}{% else %}{{ site.name }}{% endif %}
+        </a>
+      </h3>
+      <div class="site-cat">{{ site.category.name }}</div>
+    </div>
+    {% if site.is_featured %}<span class="site-featured">精选</span>{% endif %}
+  </div>
+
+  <p class="site-desc">
+    {% if keyword %}
+      {{ site.description|default:"暂无描述"|highlight:keyword }}
+    {% else %}
+      {{ site.description|default:"暂无描述" }}
+    {% endif %}
+  </p>
+
+  <div class="site-tags">
+    {% for tag in site.tags.all|slice:":3" %}
+      <span class="tag">#{{ tag.name }}</span>
+    {% empty %}
+      <span class="tag">#{{ site.category.name }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="site-card-foot">
+    <span class="status-dot {% if site.status == 2 %}maintenance{% elif site.health_status == 2 %}error{% endif %}">
+      {% if site.status == 2 %}维护中{% elif site.health_status == 2 %}待检查{% else %}{{ site.click_count }} 次访问{% endif %}
+    </span>
+    <a class="visit-link" data-visit-link href="{% url 'public:go' site.slug %}" {% if site.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+      访问站点 <i class="bi bi-arrow-up-right"></i>
+    </a>
+  </div>
+</article>

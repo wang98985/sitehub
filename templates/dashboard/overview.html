@@ -1,0 +1,176 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}概览{% endblock %}
+{% block title %}概览 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>运营概览</h2>
+    <p>站点、流量与最近操作一屏掌握。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'dashboard:site_create' %}">
+      <i class="bi bi-plus-lg me-1"></i> 新增站点
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'public:home' %}" target="_blank" rel="noopener noreferrer">
+      <i class="bi bi-box-arrow-up-right me-1"></i> 查看前台
+    </a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-icon"><i class="bi bi-globe2"></i></span>
+    <div><strong>{{ site_counts.total }}</strong><span>站点总数 · 正常 {{ site_counts.active }}</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon green"><i class="bi bi-cursor"></i></span>
+    <div><strong>{{ today_clicks }}</strong><span>今日点击</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon violet"><i class="bi bi-graph-up"></i></span>
+    <div><strong>{{ week_clicks }}</strong><span>近 7 天点击</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon amber"><i class="bi bi-tools"></i></span>
+    <div><strong>{{ site_counts.maintenance }}</strong><span>维护中 · 分类 {{ category_count }}</span></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">近 7 天点击趋势</h3>
+          <p class="panel-sub">来自前台跳转的点击统计</p>
+        </div>
+        <a class="small" href="{% url 'dashboard:analytics' %}">完整报表 <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="panel-body">
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">访问排行</h3>
+          <p class="panel-sub">累计点击 Top 8</p>
+        </div>
+      </div>
+      <div class="panel-body pt-2">
+        {% for site in top_sites %}
+          <div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+            <span class="fw-bold text-muted" style="width: 20px;">{{ forloop.counter }}</span>
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold text-truncate" style="font-size: .85rem;">{{ site.name }}</div>
+              <div class="text-muted" style="font-size: .72rem;">{{ site.category.name }}</div>
+            </div>
+            <span class="badge-soft blue">{{ site.click_count }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">还没有点击数据，先去前台点几个站点试试。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3 class="panel-title">最近操作</h3>
+        <a class="small" href="{% url 'dashboard:logs' %}">全部日志</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>操作人</th><th>动作</th><th>对象</th><th>时间</th></tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr>
+                <td>{{ log.actor.username|default:"系统" }}</td>
+                <td><span class="badge-soft gray">{{ log.action }}</span></td>
+                <td class="text-muted small">{{ log.target_type }}{% if log.target_id %} #{{ log.target_id }}{% endif %}</td>
+                <td class="text-muted small">{{ log.created_at|date:"m-d H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted text-center py-4">暂无操作记录</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3 class="panel-title">最近新增</h3>
+        <a class="small" href="{% url 'dashboard:site_list' %}">站点列表</a>
+      </div>
+      <div class="panel-body pt-2">
+        {% for site in recent_sites %}
+          <div class="d-flex align-items-center gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+            {% if site.logo %}
+              <img class="logo-thumb" src="{{ site.logo.url }}" alt="{{ site.name }}">
+            {% else %}
+              <span class="logo-thumb logo-thumb-fallback">{{ site.name|slice:":1" }}</span>
+            {% endif %}
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold text-truncate" style="font-size: .85rem;">{{ site.name }}</div>
+              <div class="text-muted" style="font-size: .72rem;">{{ site.created_at|date:"m-d H:i" }} · {{ site.category.name }}</div>
+            </div>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:site_edit' site.pk %}">编辑</a>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">还没有站点，点击右上角“新增站点”开始。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ trend_labels|json_script:"trendLabels" }}
+{{ trend_values|json_script:"trendValues" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script nonce="{{ CSP_NONCE }}">
+  (function () {
+    const labels = JSON.parse(document.getElementById("trendLabels").textContent);
+    const values = JSON.parse(document.getElementById("trendValues").textContent);
+    const ctx = document.getElementById("trendChart");
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "点击量",
+          data: values,
+          borderColor: "#2563eb",
+          backgroundColor: "rgba(37, 99, 235, .12)",
+          fill: true,
+          tension: .35,
+          pointRadius: 3,
+          pointBackgroundColor: "#2563eb"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,.18)" } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}站点管理{% endblock %}
+{% block title %}站点管理 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>站点管理</h2>
+    <p>共 {{ total_count }} 个站点，支持批量上下架、精选与删除。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:site_import' %}">
+      <i class="bi bi-upload me-1"></i> 批量导入
+    </a>
+    <a class="btn btn-primary btn-sm" href="{% url 'dashboard:site_create' %}">
+      <i class="bi bi-plus-lg me-1"></i> 新增站点
+    </a>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for value, label, count in status_tabs %}
+    <a class="badge-soft {% if status == value %}blue{% else %}gray{% endif %} text-decoration-none"
+       href="{% url 'dashboard:site_list' %}{% if value or keyword or category_id %}?{% endif %}{% if value %}status={{ value }}{% endif %}{% if keyword %}{% if value %}&{% endif %}q={{ keyword|urlencode }}{% endif %}{% if category_id %}{% if value or keyword %}&{% endif %}category={{ category_id }}{% endif %}">
+      {{ label }} {{ count }}
+    </a>
+  {% endfor %}
+</div>
+
+<div class="filter-bar">
+  <form method="get" action="{% url 'dashboard:site_list' %}" class="d-flex flex-wrap gap-2 align-items-center m-0">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <input class="form-control form-control-sm" type="search" name="q" value="{{ keyword }}" placeholder="搜索名称、地址、描述">
+    <select class="form-select form-select-sm" name="category">
+      <option value="">全部分类</option>
+      {% for cat in categories %}
+        <option value="{{ cat.pk }}" {% if category_id == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>筛选</button>
+    <a class="btn btn-sm btn-link text-muted" href="{% url 'dashboard:site_list' %}">重置</a>
+  </form>
+
+  <form id="bulkForm" method="post" action="{% url 'dashboard:site_bulk' %}" class="ms-auto d-flex gap-2 align-items-center m-0" data-confirm="确认对选中站点执行该批量操作？">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <select class="form-select form-select-sm" name="action" style="width: auto;">
+      <option value="activate">批量上架</option>
+      <option value="deactivate">批量下架</option>
+      <option value="feature">设为精选</option>
+      <option value="unfeature">取消精选</option>
+      {% if IS_ADMIN %}<option value="delete">批量删除</option>{% endif %}
+    </select>
+    <button class="btn btn-sm btn-outline-primary" type="submit">应用</button>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="width: 36px;"><input class="form-check-input" type="checkbox" id="checkAll" aria-label="全选"></th>
+          <th>站点</th>
+          <th>分类</th>
+          <th>状态</th>
+          <th>精选</th>
+          <th>点击</th>
+          <th>健康</th>
+          <th style="width: 150px;">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for site in page_obj %}
+          <tr>
+            <td><input class="form-check-input row-check" type="checkbox" name="ids" value="{{ site.pk }}" form="bulkForm" aria-label="选择 {{ site.name }}"></td>
+            <td>
+              <div class="site-cell">
+                {% if site.logo %}
+                  <img class="logo-thumb" src="{{ site.logo.url }}" alt="{{ site.name }}">
+                {% else %}
+                  <span class="logo-thumb logo-thumb-fallback">{{ site.name|slice:":1" }}</span>
+                {% endif %}
+                <div class="min-w-0">
+                  <strong>{{ site.name }}</strong>
+                  <small>/site/{{ site.slug }}/</small>
+                </div>
+              </div>
+            </td>
+            <td><span class="text-muted small">{{ site.category.name }}</span></td>
+            <td>
+              {% if site.status == 1 %}<span class="badge-soft green">正常</span>
+              {% elif site.status == 2 %}<span class="badge-soft amber">维护中</span>
+              {% else %}<span class="badge-soft gray">隐藏</span>{% endif %}
+            </td>
+            <td>{% if site.is_featured %}<i class="bi bi-star-fill text-warning"></i>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td><span class="fw-semibold">{{ site.click_count }}</span></td>
+            <td>
+              {% if site.health_status == 1 %}<span class="badge-soft green">正常</span>
+              {% elif site.health_status == 2 %}<span class="badge-soft red">异常</span>
+              {% else %}<span class="badge-soft gray">未知</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'public:site_detail' site.slug %}" target="_blank" rel="noopener noreferrer" title="查看前台"><i class="bi bi-eye"></i></a>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:site_edit' site.pk %}" title="编辑"><i class="bi bi-pencil"></i></a>
+                {% if IS_ADMIN %}
+                  <form method="post" action="{% url 'dashboard:site_delete' site.pk %}" data-confirm="确定删除「{{ site.name }}」？该操作不可恢复。" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm btn-outline-danger" type="submit" title="删除"><i class="bi bi-trash"></i></button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8">
+              <div class="empty-state border-0">
+                <i class="bi bi-inboxes"></i>
+                <h3 class="h6">没有找到站点</h3>
+                <p class="mb-3">调整筛选条件，或新增第一个站点。</p>
+                <a class="btn btn-primary btn-sm" href="{% url 'dashboard:site_create' %}">新增站点</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

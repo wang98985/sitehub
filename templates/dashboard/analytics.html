@@ -1,0 +1,155 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}统计分析{% endblock %}
+{% block title %}统计分析 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>统计分析</h2>
+    <p>统计最近 {{ days }} 天的跳转点击、访客与来源。</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <div class="btn-group btn-group-sm">
+      <a class="btn btn-outline-secondary {% if days == 7 %}active{% endif %}" href="?range=7">7 天</a>
+      <a class="btn btn-outline-secondary {% if days == 30 %}active{% endif %}" href="?range=30">30 天</a>
+      <a class="btn btn-outline-secondary {% if days == 90 %}active{% endif %}" href="?range=90">90 天</a>
+    </div>
+    {% if IS_ADMIN %}
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'dashboard:analytics_export' %}?range={{ days }}">
+        <i class="bi bi-download me-1"></i> 导出 CSV
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-icon"><i class="bi bi-cursor"></i></span>
+    <div><strong>{{ total_clicks }}</strong><span>区间点击</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon green"><i class="bi bi-people"></i></span>
+    <div><strong>{{ unique_visitors }}</strong><span>独立访客（IP 哈希）</span></div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon violet"><i class="bi bi-trophy"></i></span>
+    <div><strong class="text-truncate" style="font-size: 1.1rem;">{{ top_labels.0|default:"—" }}</strong><span>访问最多站点</span></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="panel h-100">
+      <div class="panel-head"><h3 class="panel-title">每日点击趋势</h3></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="dailyChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-head"><h3 class="panel-title">设备分布</h3></div>
+      <div class="panel-body"><div class="chart-box"><canvas id="deviceChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h3 class="panel-title">站点排行</h3></div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>排名</th><th>站点</th><th class="text-end">点击</th></tr></thead>
+          <tbody>
+            {% for row in top_rows %}
+              <tr>
+                <td class="text-muted">{{ forloop.counter }}</td>
+                <td class="fw-semibold" style="font-size: .86rem;">{{ row.site__name }}</td>
+                <td class="text-end"><span class="badge-soft blue">{{ row.total }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-4">暂无数据</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h3 class="panel-title">来源页面 Top 10</h3></div>
+      <div class="panel-body pt-2">
+        {% for row in referers %}
+          <div class="d-flex justify-content-between gap-2 py-2 {% if not forloop.last %}border-bottom{% endif %}">
+            <span class="text-muted text-truncate" style="font-size: .78rem;">{{ row.referer }}</span>
+            <span class="badge-soft gray">{{ row.total }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">暂无来源数据。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ labels|json_script:"dailyLabels" }}
+{{ values|json_script:"dailyValues" }}
+{{ device_labels|json_script:"deviceLabels" }}
+{{ device_values|json_script:"deviceValues" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script nonce="{{ CSP_NONCE }}">
+  (function () {
+    function read(id) {
+      return JSON.parse(document.getElementById(id).textContent);
+    }
+    const daily = document.getElementById("dailyChart");
+    if (daily) {
+      new Chart(daily, {
+        type: "line",
+        data: {
+          labels: read("dailyLabels"),
+          datasets: [{
+            data: read("dailyValues"),
+            borderColor: "#2563eb",
+            backgroundColor: "rgba(37, 99, 235, .12)",
+            fill: true,
+            tension: .35,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,.18)" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+    const device = document.getElementById("deviceChart");
+    if (device) {
+      new Chart(device, {
+        type: "doughnut",
+        data: {
+          labels: read("deviceLabels"),
+          datasets: [{
+            data: read("deviceValues"),
+            backgroundColor: ["#2563eb", "#0ea5e9", "#8b5cf6", "#f59e0b", "#94a3b8"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

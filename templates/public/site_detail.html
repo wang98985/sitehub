@@ -1,0 +1,99 @@
+{% extends "base_public.html" %}
+{% block title %}{{ site.seo_title|default:site.name }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ site.seo_description|default:site.description }}{% endblock %}
+{% block og_title %}{{ site.seo_title|default:site.name }}{% endblock %}
+{% block og_description %}{{ site.seo_description|default:site.description }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'public:home' %}">首页</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'public:category' site.category.slug %}">{{ site.category.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ site.name }}</li>
+    </ol>
+  </nav>
+
+  {% if site.status == 2 %}
+    <div class="alert alert-warning d-flex align-items-center gap-2">
+      <i class="bi bi-tools"></i>
+      <span>该站点正在维护中，可能暂时无法访问。</span>
+    </div>
+  {% endif %}
+
+  <div class="detail-card">
+    <div class="d-flex flex-column flex-md-row gap-4 align-items-md-center">
+      {% if site.logo %}
+        <img class="detail-logo" src="{{ site.logo.url }}" alt="{{ site.name }}" width="76" height="76">
+      {% else %}
+        <span class="detail-logo site-logo-fallback" style="font-size: 1.8rem;">{{ site.name|slice:":1" }}</span>
+      {% endif %}
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <h1 class="detail-title">{{ site.name }}</h1>
+          {% if site.is_featured %}<span class="site-featured">精选</span>{% endif %}
+        </div>
+        <p class="detail-desc">{{ site.description|default:"暂无描述" }}</p>
+        <div class="site-tags mt-2">
+          <span class="tag">#{{ site.category.name }}</span>
+          {% for tag in site.tags.all %}
+            <span class="tag">#{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="d-flex flex-column gap-2" style="min-width: 160px;">
+        <a class="btn btn-primary btn-lg d-inline-flex align-items-center justify-content-center gap-2"
+           data-visit-link
+           href="{% url 'public:go' site.slug %}"
+           {% if site.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+          <i class="bi bi-box-arrow-up-right"></i> 访问站点
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-copy-url="{{ site.url }}">
+          <i class="bi bi-clipboard"></i> 复制站点地址
+        </button>
+        <span class="text-center text-muted small">待跳转到 {{ site.url }}</span>
+        <span class="text-center text-muted" style="font-size: .72rem;">若点击无反应，请复制地址到浏览器打开</span>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="meta-grid mb-4">
+      <div class="meta-box"><span>累计访问</span><strong>{{ site.click_count }}</strong></div>
+      <div class="meta-box"><span>所属分类</span><strong>{{ site.category.name }}</strong></div>
+      <div class="meta-box">
+        <span>服务状态</span>
+        <strong>
+          {% if site.status == 2 %}维护中{% elif site.health_status == 2 %}待检查{% else %}正常{% endif %}
+        </strong>
+      </div>
+      <div class="meta-box"><span>更新时间</span><strong>{{ site.updated_at|date:"Y-m-d" }}</strong></div>
+    </div>
+
+    {% if site.detail %}
+      <h2 class="h5 fw-bold mb-3">站点介绍</h2>
+      <div class="detail-body">{{ site.detail|safe }}</div>
+    {% else %}
+      <p class="text-muted mb-0">这个站点还没有填写详细介绍。</p>
+    {% endif %}
+  </div>
+
+  {% if related_sites %}
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">同分类的其他站点</h2>
+          <p class="section-sub">来自「{{ site.category.name }}」</p>
+        </div>
+      </div>
+      <div class="row g-3 g-md-4">
+        {% for item in related_sites %}
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            {% include "components/site_card.html" with site=item %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}健康检查{% endblock %}
+{% block title %}健康检查 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>健康检查</h2>
+    <p>检查启用站点的 HTTP 可达性。PythonAnywhere 免费账号出站受限，部分站点可能误报。</p>
+  </div>
+  <form method="post" action="{% url 'dashboard:health_check_all' %}" data-confirm="将依次检查所有启用站点，可能需要几十秒，确定继续？" class="m-0">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-heart-pulse me-1"></i> 检查全部</button>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>站点</th><th>分类</th><th>状态</th><th>最近检查</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for site in page_obj %}
+          <tr>
+            <td>
+              <div class="site-cell">
+                {% if site.logo %}
+                  <img class="logo-thumb" src="{{ site.logo.url }}" alt="{{ site.name }}">
+                {% else %}
+                  <span class="logo-thumb logo-thumb-fallback">{{ site.name|slice:":1" }}</span>
+                {% endif %}
+                <div><strong>{{ site.name }}</strong><small>{{ site.url }}</small></div>
+              </div>
+            </td>
+            <td class="text-muted small">{{ site.category.name }}</td>
+            <td>
+              {% if site.health_status == 1 %}<span class="badge-soft green">正常</span>
+              {% elif site.health_status == 2 %}<span class="badge-soft red">异常</span>
+              {% else %}<span class="badge-soft gray">未知</span>{% endif %}
+            </td>
+            <td class="text-muted small">{{ site.last_checked_at|date:"Y-m-d H:i"|default:"从未检查" }}</td>
+            <td>
+              <form method="post" action="{% url 'dashboard:health_check_one' site.pk %}" class="m-0">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-arrow-clockwise me-1"></i>检查</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-5">还没有站点。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

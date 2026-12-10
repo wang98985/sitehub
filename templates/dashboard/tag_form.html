@@ -1,0 +1,30 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}{% if is_edit %}编辑标签{% else %}新增标签{% endif %}{% endblock %}
+{% block title %}{% if is_edit %}编辑标签{% else %}新增标签{% endif %} · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>{% if is_edit %}编辑标签 · {{ tag.name }}{% else %}新增标签{% endif %}</h2>
+    <p>标签名建议简短，例如“开源”“AI”“效率”。</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:tag_list' %}">返回列表</a>
+</div>
+
+<form method="post" novalidate style="max-width: 560px;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+  {% endif %}
+  <div class="panel">
+    <div class="panel-body">
+      {% include "components/form_field.html" with field=form.name %}
+      {% include "components/form_field.html" with field=form.slug %}
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i> 保存标签</button>
+        <a class="btn btn-link text-muted" href="{% url 'dashboard:tag_list' %}">取消</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

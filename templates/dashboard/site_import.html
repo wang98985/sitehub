@@ -1,0 +1,74 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}批量导入站点{% endblock %}
+{% block title %}批量导入站点 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>批量导入站点</h2>
+    <p>通过 CSV 一次导入多个站点。校验失败时不会写入任何数据。</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:site_import_template' %}">
+      <i class="bi bi-download me-1"></i> 下载模板
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:site_list' %}">返回列表</a>
+  </div>
+</div>
+
+{% if errors %}
+  <div class="alert alert-danger">
+    <div class="fw-semibold mb-2">发现 {{ errors|length }} 个问题：</div>
+    <ul class="mb-0 small">
+      {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">上传 CSV</h3></div>
+      <div class="panel-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include "components/form_field.html" with field=form.file %}
+          <div class="alert alert-light border small text-muted">
+            支持 UTF-8 / GBK 编码；单次最多 500 行；分类必须已存在，标签会自动创建。
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-upload me-1"></i> 开始导入
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel">
+      <div class="panel-head"><h3 class="panel-title">字段说明</h3></div>
+      <div class="panel-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>列名</th><th>必填</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>站点名称</td><td><span class="badge-soft red">是</span></td><td>显示名称</td></tr>
+              <tr><td>标识</td><td><span class="badge-soft gray">否</span></td><td>留空自动生成</td></tr>
+              <tr><td>站点地址</td><td><span class="badge-soft red">是</span></td><td>http/https，可省略协议</td></tr>
+              <tr><td>分类</td><td><span class="badge-soft red">是</span></td><td>分类名称或标识</td></tr>
+              <tr><td>标签</td><td><span class="badge-soft gray">否</span></td><td>用 | 或逗号分隔</td></tr>
+              <tr><td>描述</td><td><span class="badge-soft gray">否</span></td><td>最多 300 字</td></tr>
+              <tr><td>状态</td><td><span class="badge-soft gray">否</span></td><td>0 隐藏 / 1 正常 / 2 维护</td></tr>
+              <tr><td>精选</td><td><span class="badge-soft gray">否</span></td><td>是 / 否</td></tr>
+              <tr><td>排序</td><td><span class="badge-soft gray">否</span></td><td>整数，越小越靠前</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-muted small mt-3 mb-0">
+          也支持英文表头：name、slug、url、category、tags、description、status、is_featured、sort_order。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

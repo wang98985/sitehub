@@ -1,0 +1,42 @@
+{% extends "base_public.html" %}
+{% block title %}关于 · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}了解 {{ SITE_NAME }} 的定位与使用方式。{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'public:home' %}">首页</a></li>
+        <li class="breadcrumb-item active" aria-current="page">关于</li>
+      </ol>
+    </nav>
+    <h1>关于 {{ SITE_NAME }}</h1>
+    <p class="text-muted mb-0">一个只做入口聚合的轻量门户。</p>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section" style="max-width: 760px;">
+    <div class="detail-card">
+      <h2 class="h5 fw-bold mb-3">这是什么</h2>
+      <p class="text-muted">
+        {{ SITE_NAME }} 把我自己分散在不同域名下的网站整理到一个页面里，提供统一入口、分类导航、搜索与访问统计。
+        它不迁移站点内容，也不接管各站点的账号体系，只做“跳板”和“索引”。
+      </p>
+      <h2 class="h5 fw-bold mb-3 mt-4">怎么用</h2>
+      <ul class="text-muted">
+        <li>在首页搜索框输入站点名称、描述或标签。</li>
+        <li>按分类浏览，点击卡片查看详情，点击“访问站点”跳转。</li>
+        <li>右上角支持切换深色模式，移动端自动适配。</li>
+      </ul>
+      <h2 class="h5 fw-bold mb-3 mt-4">当前规模</h2>
+      <div class="meta-grid">
+        <div class="meta-box"><span>收录站点</span><strong>{{ stats.site_count }}</strong></div>
+        <div class="meta-box"><span>站点分类</span><strong>{{ stats.category_count }}</strong></div>
+        <div class="meta-box"><span>累计访问</span><strong>{{ stats.total_clicks }}</strong></div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

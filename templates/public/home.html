@@ -1,0 +1,118 @@
+{% extends "base_public.html" %}
+{% block title %}{{ SITE_NAME }} · 我的站点统一入口{% endblock %}
+{% block meta_description %}{{ SITE_DESCRIPTION }} 已收录 {{ stats.site_count }} 个站点。{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container text-center">
+    <div class="hero-kicker"><i class="bi bi-stars"></i> 一站直达，不再到处找链接</div>
+    <h1>把分散的站点<br class="d-sm-none">收进一个入口</h1>
+    <p>{{ SITE_DESCRIPTION }}</p>
+
+    <form class="hero-search" action="{% url 'public:search' %}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" data-search-input placeholder="搜索站点、工具、文章… 按 / 快速聚焦" aria-label="搜索站点" autofocus>
+      <button type="submit">搜索</button>
+    </form>
+
+    {% if tags %}
+      <div class="hot-tags">
+        <span>热门：</span>
+        {% for tag in tags %}
+          <a href="{% url 'public:search' %}?q={{ tag.name|urlencode }}">{{ tag.name }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>{{ stats.site_count }}</strong><span>收录站点</span></div>
+      <div class="hero-stat"><strong>{{ stats.category_count }}</strong><span>站点分类</span></div>
+      <div class="hero-stat"><strong>{{ stats.total_clicks }}</strong><span>累计访问</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  {% if ANNOUNCEMENT_ENABLED and announcements %}
+    <div class="pt-4">
+      {% for item in announcements %}
+        <div class="announcement-bar {% if item.level == 1 %}important{% elif item.level == 2 %}maintenance{% endif %}">
+          <i class="bi {% if item.level == 2 %}bi-tools{% elif item.level == 1 %}bi-exclamation-circle{% else %}bi-megaphone{% endif %}"></i>
+          <div>
+            <p class="announcement-title">{{ item.title }}</p>
+            <p class="announcement-text">{{ item.content|striptags|truncatechars:110 }}</p>
+          </div>
+        </div>
+      {% endfor %}
+      <div class="text-end">
+        <a class="small" href="{% url 'public:announcement_list' %}">查看全部公告 <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if featured_sites %}
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title"><i class="bi bi-star-fill text-warning me-1"></i> 精选推荐</h2>
+          <p class="section-sub">最近常用、值得优先访问的站点。</p>
+        </div>
+        <a class="small d-none d-md-inline" href="{% url 'public:home' %}">查看全部 <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="row g-3 g-md-4">
+        {% for site in featured_sites %}
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            {% include "components/site_card.html" with site=site %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="section" id="all-sites">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">全部站点</h2>
+        <p class="section-sub">
+          {% if selected_category %}
+            「{{ selected_category.name }}」分类下的站点
+          {% else %}
+            按分类浏览，或直接使用上方搜索。
+          {% endif %}
+        </p>
+      </div>
+      <span class="badge-soft blue">{{ page_obj.paginator.count }} 个站点</span>
+    </div>
+
+    <div class="category-pills">
+      <a href="{% url 'public:home' %}" class="{% if not selected_category %}active{% endif %}">
+        <i class="bi bi-grid"></i> 全部
+      </a>
+      {% for cat in categories %}
+        <a href="{% url 'public:home' %}?category={{ cat.slug }}" class="{% if selected_category and selected_category.id == cat.id %}active{% endif %}">
+          <i class="bi {{ cat.icon|default:'bi-grid' }}"></i> {{ cat.name }}
+          <span class="opacity-75">{{ cat.site_count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.object_list %}
+      <div class="row g-3 g-md-4">
+        {% for site in page_obj %}
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            {% include "components/site_card.html" with site=site %}
+          </div>
+        {% endfor %}
+      </div>
+      {% include "components/pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-inboxes"></i>
+        <h3 class="h6">这个分类还没有站点</h3>
+        <p class="mb-3">可以先在后台添加，或切换到其他分类看看。</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'public:home' %}">返回全部</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

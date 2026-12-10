@@ -1,0 +1,94 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}{% if is_edit %}编辑站点{% else %}新增站点{% endif %}{% endblock %}
+{% block title %}{% if is_edit %}编辑站点{% else %}新增站点{% endif %} · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>{% if is_edit %}编辑站点 · {{ site.name }}{% else %}新增站点{% endif %}</h2>
+    <p>填写站点信息，保存后立即在前台生效。</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if is_edit %}
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'public:site_detail' site.slug %}" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-eye me-1"></i> 查看前台
+      </a>
+    {% endif %}
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:site_list' %}">返回列表</a>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">基本信息</h3></div>
+        <div class="panel-body">
+          {% include "components/form_field.html" with field=form.name %}
+          {% include "components/form_field.html" with field=form.slug %}
+          {% include "components/form_field.html" with field=form.url %}
+          {% include "components/form_field.html" with field=form.description %}
+          {% include "components/form_field.html" with field=form.detail %}
+        </div>
+      </div>
+
+      <div class="panel mt-3">
+        <div class="panel-head"><h3 class="panel-title">SEO</h3></div>
+        <div class="panel-body">
+          {% include "components/form_field.html" with field=form.seo_title %}
+          {% include "components/form_field.html" with field=form.seo_description %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">展示设置</h3></div>
+        <div class="panel-body">
+          {% include "components/form_field.html" with field=form.category %}
+          {% include "components/form_field.html" with field=form.tags %}
+          {% include "components/form_field.html" with field=form.logo %}
+          {% if is_edit and site.logo %}
+            <div class="mb-3">
+              <img class="logo-thumb" style="width: 64px; height: 64px;" src="{{ site.logo.url }}" alt="{{ site.name }}">
+            </div>
+          {% endif %}
+          {% include "components/form_field.html" with field=form.status %}
+          {% include "components/form_field.html" with field=form.sort_order %}
+          {% include "components/form_field.html" with field=form.is_featured %}
+          {% include "components/form_field.html" with field=form.open_in_new_tab %}
+        </div>
+      </div>
+
+      <div class="panel mt-3">
+        <div class="panel-body">
+          <button class="btn btn-primary w-100" type="submit">
+            <i class="bi bi-check-lg me-1"></i> 保存站点
+          </button>
+          <a class="btn btn-link w-100 text-muted mt-1" href="{% url 'dashboard:site_list' %}">取消</a>
+        </div>
+      </div>
+
+      {% if is_edit and IS_ADMIN %}
+        <div class="panel mt-3 border-danger-subtle">
+          <div class="panel-head"><h3 class="panel-title text-danger">危险操作</h3></div>
+          <div class="panel-body">
+            <p class="text-muted small">删除后站点将从前台移除，点击日志会保留名称快照。</p>
+            <form method="post" action="{% url 'dashboard:site_delete' site.pk %}" data-confirm="确定删除「{{ site.name }}」？该操作不可恢复。" class="m-0">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm w-100" type="submit">
+                <i class="bi bi-trash me-1"></i> 删除站点
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base_public.html" %}
+{% block title %}{{ category.name }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ category.description|default:category.name }}，共 {{ page_obj.paginator.count }} 个站点。{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'public:home' %}">首页</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+      </ol>
+    </nav>
+    <h1><i class="bi {{ category.icon|default:'bi-grid' }} me-1"></i> {{ category.name }}</h1>
+    <p class="text-muted mb-0">{{ category.description|default:"该分类下的全部站点。" }} 共 {{ page_obj.paginator.count }} 个站点。</p>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section">
+    <div class="category-pills">
+      <a href="{% url 'public:home' %}"><i class="bi bi-grid"></i> 全部</a>
+      {% for cat in categories %}
+        <a href="{% url 'public:category' cat.slug %}" class="{% if cat.id == category.id %}active{% endif %}">
+          <i class="bi {{ cat.icon|default:'bi-grid' }}"></i> {{ cat.name }}
+          <span class="opacity-75">{{ cat.site_count }}</span>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.object_list %}
+      <div class="row g-3 g-md-4">
+        {% for site in page_obj %}
+          <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            {% include "components/site_card.html" with site=site %}
+          </div>
+        {% endfor %}
+      </div>
+      {% include "components/pagination.html" %}
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-inboxes"></i>
+        <h3 class="h6">该分类暂无站点</h3>
+        <p class="mb-3">稍后再来看看，或先浏览其他分类。</p>
+        <a class="btn btn-primary btn-sm" href="{% url 'public:home' %}">返回首页</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

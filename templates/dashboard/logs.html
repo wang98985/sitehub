@@ -1,0 +1,48 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}审计日志{% endblock %}
+{% block title %}审计日志 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>审计日志</h2>
+    <p>{% if IS_ADMIN %}记录所有后台写操作与登录行为。{% else %}这里只展示你自己的操作记录。{% endif %}</p>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="{% url 'dashboard:logs' %}">
+  <select class="form-select form-select-sm" name="action">
+    <option value="">全部动作</option>
+    {% for action in actions %}
+      <option value="{{ action }}" {% if selected_action == action %}selected{% endif %}>{{ action }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-funnel me-1"></i>筛选</button>
+  <a class="btn btn-sm btn-link text-muted" href="{% url 'dashboard:logs' %}">重置</a>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr>
+      </thead>
+      <tbody>
+        {% for log in page_obj %}
+          <tr>
+            <td class="text-muted small" style="white-space: nowrap;">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+            <td>{{ log.actor.username|default:"系统" }}</td>
+            <td><span class="badge-soft gray">{{ log.action }}</span></td>
+            <td class="text-muted small">{{ log.target_type }}{% if log.target_id %} #{{ log.target_id }}{% endif %}</td>
+            <td class="text-muted small text-truncate" style="max-width: 380px;">{{ log.detail }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-5">暂无日志。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

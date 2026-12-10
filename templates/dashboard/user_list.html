@@ -1,0 +1,75 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}用户与角色{% endblock %}
+{% block title %}用户与角色 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>用户与角色</h2>
+    <p>共 {{ total_count }} 个后台账号。运营可维护内容，管理员拥有全部权限。</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard:user_create' %}">
+    <i class="bi bi-person-plus me-1"></i> 新增用户
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>最近登录</th><th style="width: 230px;">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="avatar">{{ u.username|slice:":1"|upper }}</span>
+                <div>
+                  <strong style="font-size: .88rem;">{{ u.username }}</strong>
+                  {% if u.pk == request.user.pk %}<span class="badge-soft gray ms-1">当前账号</span>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td class="text-muted small">{{ u.email|default:"—" }}</td>
+            <td>
+              {% if u.is_superuser %}<span class="badge-soft red">超级管理员</span>
+              {% elif u.display_role == "管理员" %}<span class="badge-soft blue">管理员</span>
+              {% elif u.display_role == "运营" %}<span class="badge-soft green">运营</span>
+              {% else %}<span class="badge-soft gray">未分配</span>{% endif %}
+            </td>
+            <td>{% if u.is_active %}<span class="badge-soft green">启用</span>{% else %}<span class="badge-soft gray">禁用</span>{% endif %}</td>
+            <td class="text-muted small">{{ u.last_login|date:"Y-m-d H:i"|default:"从未登录" }}</td>
+            <td>
+              {% if u.pk == request.user.pk or u.is_superuser %}
+                <span class="text-muted small">受保护账号</span>
+              {% else %}
+                <div class="d-flex gap-1 align-items-center">
+                  <form method="post" action="{% url 'dashboard:user_role' u.pk %}" class="d-flex gap-1 m-0">
+                    {% csrf_token %}
+                    <select class="form-select form-select-sm" name="role" style="width: 92px;">
+                      <option value="editor" {% if u.role_value == "editor" %}selected{% endif %}>运营</option>
+                      <option value="admin" {% if u.role_value == "admin" %}selected{% endif %}>管理员</option>
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary" type="submit">保存</button>
+                  </form>
+                  <form method="post" action="{% url 'dashboard:user_toggle' u.pk %}" data-confirm="确认{% if u.is_active %}禁用{% else %}启用{% endif %}用户「{{ u.username }}」？" class="m-0">
+                    {% csrf_token %}
+                    <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                      {% if u.is_active %}禁用{% else %}启用{% endif %}
+                    </button>
+                  </form>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">还没有后台用户。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

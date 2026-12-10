@@ -1,0 +1,55 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}公告管理{% endblock %}
+{% block title %}公告管理 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>公告管理</h2>
+    <p>公告会展示在前台首页与公告页，可设置生效时间。</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard:announcement_create' %}">
+    <i class="bi bi-plus-lg me-1"></i> 新增公告
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>标题</th><th>级别</th><th>状态</th><th>生效时间</th><th>失效时间</th><th style="width: 130px;">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for item in announcements %}
+          <tr>
+            <td>
+              <strong style="font-size: .9rem;">{{ item.title }}</strong>
+              {% if item.is_pinned %}<span class="badge-soft gray ms-1">置顶</span>{% endif %}
+              <div class="text-muted" style="font-size: .72rem;">{{ item.created_at|date:"Y-m-d H:i" }}</div>
+            </td>
+            <td>
+              {% if item.level == 2 %}<span class="badge-soft red">维护</span>
+              {% elif item.level == 1 %}<span class="badge-soft amber">重要</span>
+              {% else %}<span class="badge-soft blue">普通</span>{% endif %}
+            </td>
+            <td>{% if item.is_active %}<span class="badge-soft green">启用</span>{% else %}<span class="badge-soft gray">停用</span>{% endif %}</td>
+            <td class="text-muted small">{{ item.start_at|date:"Y-m-d H:i"|default:"立即" }}</td>
+            <td class="text-muted small">{{ item.end_at|date:"Y-m-d H:i"|default:"长期" }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:announcement_edit' item.pk %}"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="{% url 'dashboard:announcement_delete' item.pk %}" data-confirm="确定删除公告「{{ item.title }}」？" class="m-0">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">还没有公告。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

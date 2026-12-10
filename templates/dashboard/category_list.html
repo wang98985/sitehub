@@ -1,0 +1,61 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}分类管理{% endblock %}
+{% block title %}分类管理 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>分类管理</h2>
+    <p>分类决定前台导航结构，排序值越小越靠前。</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'dashboard:category_create' %}">
+    <i class="bi bi-plus-lg me-1"></i> 新增分类
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th>分类</th><th>标识</th><th>站点数</th><th>排序</th><th>前台可见</th><th style="width: 130px;">操作</th></tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <span class="stat-icon" style="width: 34px; height: 34px; font-size: .95rem;"><i class="bi {{ category.icon|default:'bi-grid' }}"></i></span>
+                <div>
+                  <strong style="font-size: .9rem;">{{ category.name }}</strong>
+                  {% if category.description %}<div class="text-muted" style="font-size: .72rem;">{{ category.description }}</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td><code class="small">{{ category.slug }}</code></td>
+            <td><span class="badge-soft blue">{{ category.site_count }}</span></td>
+            <td>{{ category.sort_order }}</td>
+            <td>{% if category.is_visible %}<span class="badge-soft green">可见</span>{% else %}<span class="badge-soft gray">隐藏</span>{% endif %}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:category_edit' category.pk %}"><i class="bi bi-pencil"></i></a>
+                {% if IS_ADMIN %}
+                  {% if category.site_count %}
+                    <button class="btn btn-sm btn-outline-secondary" disabled title="请先迁移该分类下的站点"><i class="bi bi-trash"></i></button>
+                  {% else %}
+                    <form method="post" action="{% url 'dashboard:category_delete' category.pk %}" data-confirm="确定删除分类「{{ category.name }}」？" class="m-0">
+                      {% csrf_token %}
+                      <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-5">还没有分类，先新增一个吧。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

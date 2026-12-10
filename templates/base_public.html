@@ -1,0 +1,142 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script nonce="{{ CSP_NONCE }}">
+    (function () {
+      var theme = localStorage.getItem("theme");
+      if (!theme) {
+        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-bs-theme", theme);
+    })();
+  </script>
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
+  <meta name="keywords" content="{{ SEO_KEYWORDS }}">
+  <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/public.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner d-flex align-items-center gap-3">
+      <a class="brand" href="{% url 'public:home' %}">
+        <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+        <span>{{ SITE_NAME }}</span>
+      </a>
+
+      <nav class="header-nav d-none d-lg-flex ms-2">
+        <a href="{% url 'public:home' %}">全部</a>
+        {% for cat in NAV_CATEGORIES %}
+          <a href="{% url 'public:category' cat.slug %}">{{ cat.name }}</a>
+        {% endfor %}
+      </nav>
+
+      <form class="header-search d-none d-md-flex ms-auto" action="{% url 'public:search' %}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="搜索站点、标签…" aria-label="搜索站点">
+      </form>
+
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换主题">
+        <i class="bi bi-moon-stars"></i>
+      </button>
+
+      {% if user.is_staff %}
+        <a class="btn btn-sm btn-primary d-none d-sm-inline-flex align-items-center gap-1" href="{% url 'dashboard:overview' %}">
+          <i class="bi bi-speedometer2"></i> 管理
+        </a>
+      {% else %}
+        <a class="icon-btn d-none d-sm-inline-grid" href="{% url 'dashboard:login' %}" title="后台登录" aria-label="后台登录">
+          <i class="bi bi-person"></i>
+        </a>
+      {% endif %}
+
+      <button class="icon-btn d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav" aria-controls="mobileNav" aria-expanded="false" aria-label="打开菜单">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+
+    <div class="collapse d-lg-none" id="mobileNav">
+      <div class="mobile-nav">
+        <form class="header-search mb-2" action="{% url 'public:search' %}" method="get" role="search">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" placeholder="搜索站点、标签…" aria-label="搜索站点">
+        </form>
+        <a href="{% url 'public:home' %}">全部站点</a>
+        {% for cat in NAV_CATEGORIES %}
+          <a href="{% url 'public:category' cat.slug %}">{{ cat.name }}</a>
+        {% endfor %}
+        {% if user.is_staff %}
+          <a href="{% url 'dashboard:overview' %}">管理后台</a>
+        {% else %}
+          <a href="{% url 'dashboard:login' %}">后台登录</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="brand mb-2">
+          <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+          <span>{{ SITE_NAME }}</span>
+        </div>
+        <p class="mb-2">{{ FOOTER_TEXT }}</p>
+        <p class="mb-0 text-muted small">{{ SITE_DESCRIPTION }}</p>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="fw-semibold mb-2 text-body">快速导航</div>
+        <div class="d-flex flex-column gap-1">
+          <a href="{% url 'public:home' %}">首页</a>
+          <a href="{% url 'public:announcement_list' %}">公告</a>
+          <a href="{% url 'public:about' %}">关于</a>
+          <a href="{% url 'dashboard:login' %}">后台入口</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="fw-semibold mb-2 text-body">站点分类</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for cat in NAV_CATEGORIES %}
+            <a href="{% url 'public:category' cat.slug %}" class="tag">{{ cat.name }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2 small">
+      <span>© {{ CURRENT_YEAR }} {{ SITE_NAME }}. All rights reserved.</span>
+      <span>
+        {% if ICP_NUMBER %}
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ ICP_NUMBER }}</a>
+        {% else %}
+          保持简单，持续整理。
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/public.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

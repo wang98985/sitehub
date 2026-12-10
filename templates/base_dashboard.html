@@ -1,0 +1,112 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% block page_title_text %}管理后台{% endblock %} · SiteHub{% endblock %}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/dashboard.css' %}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dashboard-body">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="dash-sidebar">
+  <a class="dash-brand" href="{% url 'dashboard:overview' %}">
+    <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+    <span>SiteHub 管理</span>
+  </a>
+
+  <nav class="dash-nav">
+    <div class="dash-nav-label">内容</div>
+    <a href="{% url 'dashboard:overview' %}" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> 概览
+    </a>
+    <a href="{% url 'dashboard:site_list' %}" class="{% if '/dashboard/sites' in request.path %}active{% endif %}">
+      <i class="bi bi-globe2"></i> 站点管理
+    </a>
+    <a href="{% url 'dashboard:category_list' %}" class="{% if '/dashboard/categories' in request.path %}active{% endif %}">
+      <i class="bi bi-collection"></i> 分类管理
+    </a>
+    <a href="{% url 'dashboard:tag_list' %}" class="{% if '/dashboard/tags' in request.path %}active{% endif %}">
+      <i class="bi bi-tags"></i> 标签管理
+    </a>
+    <a href="{% url 'dashboard:announcement_list' %}" class="{% if '/dashboard/announcements' in request.path %}active{% endif %}">
+      <i class="bi bi-megaphone"></i> 公告管理
+    </a>
+
+    <div class="dash-nav-label">运营</div>
+    <a href="{% url 'dashboard:analytics' %}" class="{% if '/dashboard/analytics' in request.path %}active{% endif %}">
+      <i class="bi bi-bar-chart-line"></i> 统计分析
+    </a>
+    <a href="{% url 'dashboard:health' %}" class="{% if '/dashboard/health' in request.path %}active{% endif %}">
+      <i class="bi bi-heart-pulse"></i> 健康检查
+    </a>
+
+    {% if IS_ADMIN %}
+      <div class="dash-nav-label">系统</div>
+      <a href="{% url 'dashboard:user_list' %}" class="{% if '/dashboard/users' in request.path %}active{% endif %}">
+        <i class="bi bi-people"></i> 用户与角色
+      </a>
+      <a href="{% url 'dashboard:settings' %}" class="{% if '/dashboard/settings' in request.path %}active{% endif %}">
+        <i class="bi bi-sliders"></i> 系统设置
+      </a>
+      <a href="{% url 'dashboard:logs' %}" class="{% if '/dashboard/logs' in request.path %}active{% endif %}">
+        <i class="bi bi-journal-text"></i> 审计日志
+      </a>
+    {% endif %}
+  </nav>
+
+  <div class="dash-sidebar-foot">
+    <a href="{% url 'public:home' %}" target="_blank" rel="noopener noreferrer">
+      <i class="bi bi-box-arrow-up-right me-1"></i> 查看前台
+    </a>
+    <div class="mt-2">© {{ CURRENT_YEAR }} SiteHub</div>
+  </div>
+</aside>
+
+<div class="dash-main">
+  <header class="dash-topbar">
+    <button class="icon-btn mobile-toggle" id="sidebarToggle" type="button" aria-label="切换菜单">
+      <i class="bi bi-list"></i>
+    </button>
+    <div>
+      <h1>{% block page_title %}概览{% endblock %}</h1>
+    </div>
+    <div class="topbar-user">
+      <div class="text-end d-none d-sm-block">
+        <div class="fw-semibold" style="font-size: .85rem;">{{ user.username }}</div>
+        <div class="text-muted" style="font-size: .72rem;">
+          {% if user.is_superuser %}超级管理员{% elif IS_ADMIN %}管理员{% else %}运营{% endif %}
+        </div>
+      </div>
+      <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+      <form method="post" action="{% url 'dashboard:logout' %}" class="m-0">
+        {% csrf_token %}
+        <button class="icon-btn" type="submit" title="退出登录" aria-label="退出登录">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <div class="dash-content">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="dash-footer d-flex flex-wrap justify-content-between gap-2">
+    <span>SiteHub 多站点统一门户</span>
+    <span>Django + MySQL · 为 PythonAnywhere 部署优化</span>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

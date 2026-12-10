@@ -1,0 +1,39 @@
+{% extends "base_dashboard.html" %}
+{% block page_title %}系统设置{% endblock %}
+{% block title %}系统设置 · SiteHub 管理{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h2>系统设置</h2>
+    <p>平台名称、SEO 与页脚信息会立即应用到前台。</p>
+  </div>
+</div>
+
+<form method="post" novalidate style="max-width: 860px;">
+  {% csrf_token %}
+  <div class="panel">
+    <div class="panel-head"><h3 class="panel-title">基础信息</h3></div>
+    <div class="panel-body">
+      {% include "components/form_field.html" with field=form.site_name %}
+      {% include "components/form_field.html" with field=form.site_description %}
+      {% include "components/form_field.html" with field=form.seo_keywords %}
+      {% include "components/form_field.html" with field=form.icp_number %}
+      {% include "components/form_field.html" with field=form.footer_text %}
+    </div>
+  </div>
+
+  <div class="panel mt-3">
+    <div class="panel-head"><h3 class="panel-title">运营设置</h3></div>
+    <div class="panel-body">
+      {% include "components/form_field.html" with field=form.click_log_retention_days %}
+      {% include "components/form_field.html" with field=form.announcement_enabled %}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mt-4">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i> 保存设置</button>
+    <a class="btn btn-link text-muted" href="{% url 'dashboard:overview' %}">取消</a>
+  </div>
+</form>
+{% endblock %}
